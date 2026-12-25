@@ -1,0 +1,144 @@
+/* Premium theme layered over globals.css. Delete the import in layout.tsx to undo. */
+
+/* -- Global background layers: base, glows, rings, lattice -- */
+html { background: #1c0c04; }
+body { background: transparent; }
+.app-shell, .main { background: transparent; }
+body::before,
+body::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+body::before {
+  background:
+    radial-gradient(55vw 55vh at 100% 0%, rgba(255, 150, 40, 0.6), transparent 70%),
+    radial-gradient(50vw 60vh at 0% 100%, rgba(190, 80, 20, 0.55), transparent 70%),
+    radial-gradient(45vw 45vh at 60% 65%, rgba(240, 180, 90, 0.22), transparent 70%),
+    linear-gradient(150deg, #2b1307, #4a210b 50%, #170a03);
+}
+body::after {
+  background:
+    repeating-radial-gradient(circle at 92% 8%, transparent 0 58px, rgba(255, 214, 150, 0.16) 59px 60px),
+    repeating-linear-gradient(45deg, rgba(255, 214, 150, 0.07) 0 1px, transparent 1px 26px),
+    repeating-linear-gradient(-45deg, rgba(255, 214, 150, 0.07) 0 1px, transparent 1px 26px);
+}
+.login-body {
+  background:
+    repeating-radial-gradient(circle at 85% 15%, transparent 0 58px, rgba(255, 214, 150, 0.14) 59px 60px),
+    repeating-linear-gradient(45deg, rgba(255, 214, 150, 0.07) 0 1px, transparent 1px 26px),
+    repeating-linear-gradient(-45deg, rgba(255, 214, 150, 0.07) 0 1px, transparent 1px 26px),
+    radial-gradient(50vw 50vh at 15% 15%, rgba(255, 160, 60, 0.55), transparent 70%),
+    radial-gradient(45vw 45vh at 90% 90%, rgba(220, 100, 20, 0.5), transparent 70%),
+    linear-gradient(145deg, #2a1003, #55250c 55%, #170a03);
+}
+.topbar-title h2 { color: #ffe9c9; }
+.topbar-title p, .range-picker label, .main > .field-hint { color: #e7bd8c; }
+
+/* -- Surfaces -- */
+.sidebar { background: linear-gradient(185deg, rgba(92, 42, 14, 0.82), rgba(24, 10, 3, 0.9)); border-right: 1px solid rgba(255, 196, 120, 0.3); box-shadow: 8px 0 32px rgba(0, 0, 0, 0.35); }
+.card,
+.stat-card,
+.tile {
+  background: linear-gradient(160deg, rgba(255, 253, 249, 0.98), rgba(255, 244, 228, 0.95));
+  border-color: rgba(238, 124, 20, 0.18);
+  box-shadow: 0 1px 2px rgba(61, 26, 6, 0.06), 0 24px 48px -20px rgba(0, 0, 0, 0.6);
+}
+.stat-card, .tile { transition: transform 0.2s, box-shadow 0.2s; }
+.stat-card:hover, .tile:hover { transform: translateY(-3px); box-shadow: 0 22px 40px -20px rgba(61, 26, 6, 0.38); }
+.table-card { border-top: 3px solid var(--gold); }
+.topbar { padding-bottom: 18px; border-bottom: 1px solid rgba(255, 196, 120, 0.3); }
+.topbar-title h2 { font-size: 27px; }
+.date-pill { box-shadow: 0 6px 16px -10px rgba(61, 26, 6, 0.3); }
+
+/* -- Controls -- */
+.data-table th { background: #fff1e0; text-transform: uppercase; letter-spacing: 0.6px; font-size: 11px; }
+.data-table tbody tr { transition: background 0.15s; }
+.data-table tbody tr:hover { background: rgba(238, 124, 20, 0.07); }
+button { transition: transform 0.15s, filter 0.15s, box-shadow 0.15s; }
+button:hover:enabled { filter: brightness(1.06); }
+button:active:enabled { transform: translateY(1px); }
+input:focus, select:focus, textarea:focus { box-shadow: 0 0 0 4px rgba(238, 124, 20, 0.16); }
+.modal-box { box-shadow: 0 40px 80px -30px rgba(30, 12, 2, 0.6); border-top: 4px solid var(--gold); }
+
+/* -- Responsive -- */
+img { max-width: 100%; }
+.stats-grid { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.table-scroll, .table-fit { max-width: 100%; overflow-x: auto; }
+
+@media (max-width: 860px) {
+  .app-shell { grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .sidebar { flex-direction: row; flex-wrap: wrap; justify-content: space-between; overflow: visible; }
+  .nav-list { order: 3; width: 100%; overflow-x: auto; white-space: nowrap; }
+  .nav-item { flex-shrink: 0; }
+}
+
+@media (max-width: 600px) {
+  .main { padding: 14px 12px 32px; }
+  .card { padding: 14px; }
+  .topbar-title h2 { font-size: 20px; }
+  .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .stat-card { padding: 12px; }
+  .content-grid, .content-grid.split-even, .tile-grid { grid-template-columns: minmax(0, 1fr); }
+  .table-header, .table-header-right { flex-wrap: wrap; gap: 8px; }
+  .data-table { min-width: 560px; }
+  .row-actions { flex-wrap: wrap; }
+  .comment-form { flex-wrap: wrap; }
+}
+
+/* -- Pagination -- */
+.pager { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 10px; margin-top: 12px; font-size: 12.5px; }
+.pager button { padding: 7px 14px; border: 1px solid rgba(238, 124, 20, 0.4); border-radius: 8px; background: #fff7ec; cursor: pointer; }
+.pager button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* -- Long text wraps inside its column instead of pushing the others off screen -- */
+.data-table td { white-space: normal; overflow-wrap: anywhere; }
+.data-table td.mono { overflow-wrap: normal; white-space: nowrap; }
+.tile h4, .tile p, .post h4 { overflow-wrap: anywhere; }
+.issue-card { max-width: none; }
+
+/* -- Full width: pages use the whole screen and grow with their content -- */
+html, body { height: auto; min-height: 100%; overflow-x: clip; }
+.app-shell { align-content: stretch; }
+.main { max-width: none; }
+nextjs-portal { display: none; } /* development badge that covers content */
+
+@media (min-width: 981px) {
+  .issue-card form { display: grid; grid-template-columns: 1fr 1fr 220px; gap: 16px; align-items: end; }
+}
+
+@media (max-width: 860px) {
+  .app-shell { grid-template-rows: auto 1fr; }
+  /* Every menu item visible at once, no sideways swiping */
+  .nav-list { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; overflow: visible; white-space: normal; }
+  .nav-item { flex-direction: column; justify-content: flex-start; gap: 4px; padding: 6px 2px; font-size: 10px; line-height: 1.2; text-align: center; }
+}
+
+@media (max-width: 600px) {
+  .main { padding: 12px 10px 28px; }
+  .topbar { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .stat-card { gap: 8px; }
+  .table-header > *, .table-header-right, .table-header-right > * { width: 100%; max-width: none; }
+
+  /* Each table row becomes a full-width card, so no column is hidden */
+  .table-scroll, .table-fit { overflow: visible; }
+  .data-table, .data-table tbody, .data-table tr, .data-table td { display: block; width: 100%; min-width: 0; }
+  .data-table thead { display: none; }
+  .data-table tr { border: 1px solid rgba(238, 124, 20, 0.25); border-radius: 12px; margin-bottom: 10px; padding: 4px 0; background: #fffaf3; }
+  .data-table td { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 7px 12px; border: 0; text-align: right; }
+  .data-table td.mono { white-space: normal; }
+  .data-table td[data-label]::before { content: attr(data-label); flex-shrink: 0; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-muted); text-align: left; }
+  .data-table td .row-actions { justify-content: flex-end; }
+}
+
+/* Background layers stretch over the whole page, not only the first screen */
+body { position: relative; min-height: 100vh; }
+body::before, body::after { position: absolute; }
+
+/* -- Tablets: tables with many columns become a grid of cards, so nothing is cut off -- */
+@media (min-width: 601px) and (max-width: 1180px) {
+  .table-scroll:has(th:nth-child(7)), .table-fit:has(th:nth-child(7)) { overflow: visible; }
+  .data-table:has(th:nth-child(7)) { display: block; width: 100%; min-width: 0; }
+  .data-table:has(th:nth-child(7)) thead { display: none; }
+  .data-table:has(th:nth-child(7)) tbody { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 12px; }
+  .data-table:has(th:nth-child(7)) tr { display: block; border: 1px solid rgba(238, 124, 20, 0.25); border-radius: 12px; padding: 4px 0; background: #fffaf3; }
+  .data-table:has(th:nth-child(7)) td { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 7px 12px; border: 0; text-align: right; }
+  .data-table:has(th:nth-child(7)) td[data-label]::before { content: attr(data-label); flex-shrink: 0; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-muted); text-align: left; }
+  .data-table:has(th:nth-child(7)) td .row-actions { justify-content: flex-end; flex-wrap: wrap; }
+}
