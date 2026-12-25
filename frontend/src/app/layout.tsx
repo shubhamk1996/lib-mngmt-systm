@@ -1,4 +1,5 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import PwaInstall from "../components/PwaInstall";
 import type { ReactNode } from "react";
 
 import "./globals.css";
@@ -7,7 +8,13 @@ import "./premium.css";
 export const metadata: Metadata = {
   title: "AutoStack Library",
   description: "Smart library management system",
-  icons: { icon: "/logo.jpg" },
+  icons: { icon: "/logo.jpg", apple: "/icons/icon-192.png" },
+  manifest: "/manifest.webmanifest",
+  appleWebApp: { capable: true, title: "AutoStack Library" },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#783f19",
 };
 
 const FONTS =
@@ -19,7 +26,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <head>
         <link rel="stylesheet" href={FONTS} />
       </head>
-      <body>{children}</body>
+      <body>{children}<PwaInstall /></body>
     </html>
   );
 }
