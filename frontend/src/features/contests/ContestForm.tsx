@@ -22,12 +22,16 @@ export function ContestForm({ contest, questions, onClose }: Props) {
   const flash = useFlash();
   const [items, setItems] = useState<Question[]>(questions ?? [blank()]);
   const [error, setError] = useState("");
+  const [isBusy, setBusy] = useState(false);
 
   const change = (index: number, patch: Partial<Question>) =>
     setItems((list) => list.map((q, i) => (i === index ? { ...q, ...patch } : q)));
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (isBusy) return;
+    setBusy(true);
+    setError("");
     const body = { ...Object.fromEntries(new FormData(event.currentTarget)), questions: items };
     try {
       const result = contest
@@ -37,12 +41,14 @@ export function ContestForm({ contest, questions, onClose }: Props) {
       onClose();
     } catch (failure) {
       setError(errorMessage(failure));
+      setBusy(false);
     }
   }
 
   return (
     <Modal wide title={contest ? "Edit Contest" : "New Contest"} icon="🏆" onClose={onClose}>
       <form onSubmit={save}>
+        <div className="modal-scroll">
         <FormField name="title" label="Title" defaultValue={contest?.title} />
         <FormField
           name="description"
@@ -105,11 +111,12 @@ export function ContestForm({ contest, questions, onClose }: Props) {
           + Add question
         </Button>
         <p className="modal-msg error">{error}</p>
+        </div>
         <div className="modal-actions">
           <Button variant="cancel" onClick={onClose}>
             Cancel
           </Button>
-          <Button type="submit">Save</Button>
+          <Button type="submit" disabled={isBusy}>Save</Button>
         </div>
       </form>
     </Modal>

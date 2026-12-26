@@ -28,6 +28,7 @@ export function UserProfileModal({ userId, onClose }: Props) {
       tone="info"
       onClose={onClose}
     >
+      <div className="modal-scroll">
       {user && summary && (
         <>
           <div className="profile-info-grid">
@@ -77,6 +78,7 @@ export function UserProfileModal({ userId, onClose }: Props) {
             { header: "Fine", cell: (loan) => rupees(loan.fine_amount) },
           ]}
         />
+      </div>
       </div>
       <div className="modal-actions">
         <Button variant="cancel" onClick={onClose}>

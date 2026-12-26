@@ -37,7 +37,11 @@ def verify_password(password: str, stored: str) -> bool:
 
 def create_token(claims: dict, secret: str, days: int) -> str:
     expires = datetime.now(timezone.utc) + timedelta(days=days)
-    return jwt.encode({**claims, "exp": expires}, secret, algorithm="HS256")
+    return jwt.encode(
+        {**claims, "exp": expires, "jti": secrets.token_urlsafe(24)},
+        secret,
+        algorithm="HS256",
+    )
 
 
 def decode_token(token: str, secret: str) -> dict | None:

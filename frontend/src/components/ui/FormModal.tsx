@@ -24,6 +24,7 @@ export function FormModal({ fields, submitLabel, onSubmit, details, canSubmit = 
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (isSaving || !canSubmit) return;
     const form = new FormData(event.currentTarget);
     const values = Object.fromEntries(form) as Record<string, string>;
     setSaving(true);
@@ -40,11 +41,13 @@ export function FormModal({ fields, submitLabel, onSubmit, details, canSubmit = 
   return (
     <Modal {...modal}>
       <form onSubmit={handleSubmit}>
+        <div className="modal-scroll">
         {details}
         {fields.map((field) => (
           <FormField key={field.name} {...field} />
         ))}
         <p className="modal-msg error">{error}</p>
+        </div>
         <div className="modal-actions">
           <Button variant="cancel" onClick={modal.onClose}>
             Cancel

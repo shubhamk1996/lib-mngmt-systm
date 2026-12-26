@@ -7,6 +7,7 @@ from app.core.database import get_db
 from app.core.exceptions import TooManyRequestsError
 from app.core.rate_limit import login_limiter
 from app.core.security import create_token, decode_token
+from app.core.sessions import register_session, revoke_session
 from app.domain.constants import Role
 from app.repositories.library import LibrarianRepository
 from app.schemas.auth import CurrentUser, LoginRequest
@@ -33,6 +34,9 @@ def login(
         settings.secret_key,
         settings.session_days,
     )
+    claims = decode_token(token, settings.secret_key)
+    assert claims is not None
+    register_session(db, token, int(claims["exp"]))
     response.set_cookie(
         SESSION_COOKIE,
         token,
@@ -52,7 +56,7 @@ def logout(
     settings: Settings = Depends(get_settings),
 ):
     claims = decode_token(token, settings.secret_key) if token else None
-    if claims:
+    if claims and token and revoke_session(db, token):
         AuthService(db, settings).logout(CurrentUser.model_validate(claims))
     response.delete_cookie(SESSION_COOKIE)
     return Message(message="Signed out.")

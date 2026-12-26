@@ -5,6 +5,7 @@ from app.core.config import Settings, get_settings
 from app.core.database import get_db
 from app.core.exceptions import ForbiddenError, UnauthorizedError
 from app.core.security import decode_token
+from app.core.sessions import active_session
 from app.domain.constants import Role
 from app.repositories.library import LibrarianRepository, UserRepository
 from app.schemas.auth import CurrentUser
@@ -18,7 +19,7 @@ def get_current_user(
     settings: Settings = Depends(get_settings),
 ) -> CurrentUser:
     claims = decode_token(token, settings.secret_key) if token else None
-    if not claims:
+    if not claims or not token or not active_session(db, token):
         raise UnauthorizedError("Please sign in.")
     user = CurrentUser.model_validate(claims)
     # A removed librarian loses access immediately.

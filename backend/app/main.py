@@ -21,6 +21,7 @@ from app.api.routes import (
     users,
 )
 from app.core.exceptions import AppError
+from app.core.sessions import ensure_session_table
 from app.services.reminders import reminder_loop
 
 logger = logging.getLogger(__name__)
@@ -28,6 +29,7 @@ logger = logging.getLogger(__name__)
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
+    ensure_session_table()
     task = asyncio.create_task(reminder_loop())
     yield
     task.cancel()

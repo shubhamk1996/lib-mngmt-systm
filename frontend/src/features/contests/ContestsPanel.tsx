@@ -24,7 +24,7 @@ function Leaderboard({ contest, onClose }: { contest: Contest; onClose: () => vo
   const { data, error, isLoading } = useApi<Row[]>(`/contests/${contest.id}/leaderboard`);
   return (
     <Modal wide title="Leaderboard" subtitle={contest.title} icon="🏆" onClose={onClose}>
-      <div className="profile-txn-scroll">
+      <div className="modal-scroll profile-txn-scroll">
         <DataTable
           rows={data ?? []}
           rowKey={(r) => r.user_id}
