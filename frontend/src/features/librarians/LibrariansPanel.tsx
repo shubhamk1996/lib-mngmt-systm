@@ -9,8 +9,10 @@ import { type Column, DataTable } from "@/components/ui/DataTable";
 import { useFlash } from "@/components/ui/Flash";
 import type { FieldConfig } from "@/components/ui/FormField";
 import { FormModal } from "@/components/ui/FormModal";
+import { SearchInput } from "@/components/ui/SearchInput";
 import { TableCard } from "@/components/ui/TableCard";
 import { useApi } from "@/hooks/useApi";
+import { useSearch } from "@/hooks/useSearch";
 import { api } from "@/lib/api";
 import { errorMessage } from "@/lib/format";
 import { SHIFT_OPTIONS } from "@/lib/options";
@@ -46,6 +48,9 @@ const pathFor = (librarian: Librarian) => `/librarians/${encodeURIComponent(libr
 
 export function LibrariansPanel() {
   const { data, error, isLoading } = useApi<Librarian[]>("/librarians");
+  const { query, setQuery, filtered } = useSearch(data, [
+    "id", "name", "email", "shift",
+  ]);
   const [dialog, setDialog] = useState<Dialog | null>(null);
   const flash = useFlash();
   const close = () => setDialog(null);
@@ -97,16 +102,24 @@ export function LibrariansPanel() {
     <TableCard
       title="Librarians Directory"
       actions={
-        <Button className="btn-inline" onClick={() => setDialog({ type: "add" })}>
-          + Add Librarian
-        </Button>
+        <>
+          <SearchInput
+            value={query}
+            onChange={setQuery}
+            placeholder="Search name, ID, email, shift…"
+          />
+          <Button className="btn-inline" onClick={() => setDialog({ type: "add" })}>
+            + Add Librarian
+          </Button>
+        </>
       }
     >
       <DataTable
+        key={query.trim().toLowerCase()}
         columns={columns}
-        rows={data ?? []}
+        rows={filtered}
         rowKey={(librarian) => librarian.id}
-        emptyText="No librarians yet."
+        emptyText={query.trim() ? "No matching librarians found." : "No librarians yet."}
         isLoading={isLoading}
         error={error}
       />
