@@ -1,11 +1,12 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { type ReactNode, useEffect } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 
 import { FlashProvider } from "@/components/ui/Flash";
 import { useApi } from "@/hooks/useApi";
 import { api } from "@/lib/api";
+import { errorMessage } from "@/lib/format";
 import type { CurrentUser, Role, Stats } from "@/types/library";
 
 import { type NavItem, Sidebar } from "./Sidebar";
@@ -24,6 +25,7 @@ interface Props {
 /** Shared frame for both portals, including the role check. */
 export function DashboardShell(props: Props) {
   const router = useRouter();
+  const [photoError, setPhotoError] = useState("");
   const pathname = usePathname();
   // Each page is headed by its own menu name.
   const heading = props.items.find((item) => item.href === pathname)?.label ?? props.title;
@@ -58,6 +60,24 @@ export function DashboardShell(props: Props) {
             <h2>{heading}</h2>
             <p>{props.description}</p>
           </div>
+          {props.role === "admin" && (
+            <label className="date-pill" style={{ cursor: "pointer" }}>
+              Change admin photo
+              <input type="file" accept="image/png,image/jpeg" style={{ display: "none" }} onChange={async (event) => {
+                const file = event.target.files?.[0];
+                if (!file) return;
+                const form = new FormData();
+                form.set("photo", file);
+                try {
+                  await api.put("/auth/admin-photo", form);
+                  window.location.reload();
+                } catch (error) {
+                  setPhotoError(errorMessage(error));
+                }
+              }} />
+            </label>
+          )}
+          {photoError && <span role="alert" style={{ color: "#b91c1c" }}>{photoError}</span>}
           <span className="date-pill">
             {new Date().toLocaleDateString("en-IN", {
               weekday: "short",

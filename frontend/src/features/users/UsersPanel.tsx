@@ -13,7 +13,7 @@ import { TableCard } from "@/components/ui/TableCard";
 import { useApi } from "@/hooks/useApi";
 import { useSearch } from "@/hooks/useSearch";
 import { api } from "@/lib/api";
-import { orDash } from "@/lib/format";
+import { orDash, errorMessage } from "@/lib/format";
 import { USER_TYPE_OPTIONS, YEAR_OPTIONS } from "@/lib/options";
 import type { Message, User } from "@/types/library";
 
@@ -65,6 +65,7 @@ export function UsersPanel() {
   const { data, error, isLoading } = useApi<User[]>("/users");
   const { query, setQuery, filtered } = useSearch(data, ["id", "name", "prn", "user_type"]);
   const [dialog, setDialog] = useState<Dialog | null>(null);
+  const [pending, setPending] = useState<{ request_id: string; email: string } | null>(null);
   const flash = useFlash();
   const close = () => setDialog(null);
 
@@ -124,8 +125,25 @@ export function UsersPanel() {
           submitLabel="+ Register User"
           onClose={close}
           onSubmit={async (values) => {
-            await api.post("/users", values);
-            flash("User registered.");
+            const ticket = await api.post<{ request_id: string; email: string }>("/registration/start", { kind: "user", details: values });
+            setPending(ticket);
+            flash("Verification code sent to user email.");
+          }}
+        />
+      )}
+      {pending && (
+        <FormModal
+          title="Verify User Email"
+          subtitle={pending.email}
+          icon="✉️"
+          fields={[{ name: "code", label: "Six-digit email verification code", minLength: 6, maxLength: 6 }]}
+          details={<p>Enter the code sent to {pending.email}. It expires in 10 minutes. <button type="button" onClick={async () => { try { await api.post("/registration/resend", { request_id: pending.request_id }); flash("New code sent."); } catch (error) { flash(errorMessage(error), "error"); } }}>Resend code</button></p>}
+          submitLabel="Verify & Register"
+          onClose={() => setPending(null)}
+          onSubmit={async (values) => {
+            await api.post("/registration/verify", { request_id: pending.request_id, code: values.code });
+            flash("User email verified and account registered.");
+            setPending(null);
           }}
         />
       )}

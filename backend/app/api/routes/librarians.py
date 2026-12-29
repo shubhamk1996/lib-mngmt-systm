@@ -13,6 +13,7 @@ from app.schemas.library import (
     PasswordChange,
 )
 from app.services.catalog import LibrarianService
+from app.core.exceptions import AppError
 from app.services.files import IMAGES, save_upload
 
 router = APIRouter(tags=["librarians"], dependencies=[Depends(require_admin)])
@@ -25,7 +26,7 @@ def list_librarians(db: Session = Depends(get_db)):
 
 @router.post("/librarians", response_model=LibrarianOut, status_code=201)
 def create_librarian(data: LibrarianCreate, db: Session = Depends(get_db)):
-    return LibrarianService(db).create(data)
+    raise AppError("Use verified registration to add a librarian. No account was created.")
 
 
 @router.put("/librarians/{librarian_id}", response_model=LibrarianOut)

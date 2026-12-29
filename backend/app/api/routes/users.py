@@ -7,6 +7,7 @@ from app.repositories.library import UserRepository
 from app.schemas.common import Message
 from app.schemas.library import Option, PasswordChange, UserCreate, UserOut, UserProfile, UserUpdate
 from app.services.catalog import UserService
+from app.core.exceptions import AppError
 from app.services.circulation import CirculationService
 
 router = APIRouter(prefix="/users", tags=["users"], dependencies=[Depends(require_librarian)])
@@ -27,7 +28,7 @@ def user_options(q: str = Query(default="", max_length=50), db: Session = Depend
 
 @router.post("", response_model=UserOut, status_code=201)
 def create_user(data: UserCreate, db: Session = Depends(get_db)):
-    return UserService(db).create(data)
+    raise AppError("Use verified registration to add a user. No account was created.")
 
 
 @router.put("/{user_id}", response_model=UserOut)

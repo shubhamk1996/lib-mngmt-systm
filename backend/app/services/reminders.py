@@ -19,6 +19,8 @@ from app.models.entities import Loan
 from app.models.features import ReminderLog
 from app.repositories.library import LoanRepository, UserRepository
 
+from app.services.mail_templates import reminder_html
+
 logger = logging.getLogger(__name__)
 CHECK_EVERY_SECONDS = 3600
 
@@ -34,6 +36,7 @@ def build_mail(to: str, sender: str, loan: Loan, days_left: int) -> EmailMessage
         f"If it is not submitted by the due date, a charge of Rs. {FINE_PER_DAY_INR} per day "
         "applies until you return it.\n\nAutoStack Library"
     )
+    mail.add_alternative(reminder_html(loan.user_name or 'Member', loan.book_title or 'Library book', str(loan.due_date), when, FINE_PER_DAY_INR), subtype="html")
     return mail
 
 
@@ -42,7 +45,8 @@ def brevo_request(mail: EmailMessage, api_key: str) -> urllib.request.Request:
         "sender": {"email": mail["From"], "name": "AutoStack Library"},
         "to": [{"email": mail["To"]}],
         "subject": mail["Subject"],
-        "textContent": mail.get_content(),
+        "textContent": mail.get_body(preferencelist=("plain",)).get_content(),
+        "htmlContent": mail.get_body(preferencelist=("html",)).get_content() if mail.get_body(preferencelist=("html",)) else None,
     }
     return urllib.request.Request(
         "https://api.brevo.com/v3/smtp/email",

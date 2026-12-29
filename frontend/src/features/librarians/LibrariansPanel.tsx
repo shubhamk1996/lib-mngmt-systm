@@ -52,6 +52,7 @@ export function LibrariansPanel() {
     "id", "name", "email", "shift",
   ]);
   const [dialog, setDialog] = useState<Dialog | null>(null);
+  const [pending, setPending] = useState<{ request_id: string; email: string; photo?: File } | null>(null);
   const flash = useFlash();
   const close = () => setDialog(null);
 
@@ -133,12 +134,32 @@ export function LibrariansPanel() {
           submitLabel="+ Register Librarian"
           onClose={close}
           onSubmit={async (values, form) => {
-            await api.post("/librarians", values);
-            flash("Librarian registered.");
-            // The account exists now, so a bad photo must not keep the form open.
-            await savePhoto(values.id.trim(), form).catch((failure: unknown) =>
-              flash(`Registered, but the photo failed: ${errorMessage(failure)}`, "error"),
-            );
+            const ticket = await api.post<{ request_id: string; email: string }>("/registration/start", { kind: "librarian", details: values });
+            const photo = form.get("photo");
+            setPending({ ...ticket, photo: photo instanceof File && photo.size ? photo : undefined });
+            flash("Verification code sent to the librarian email.");
+          }}
+        />
+      )}
+
+      {pending && (
+        <FormModal
+          title="Verify Librarian Email"
+          subtitle={pending.email}
+          icon="✉️"
+          fields={[{ name: "code", label: "Six-digit email verification code", minLength: 6, maxLength: 6 }]}
+          details={<p>Enter the code sent to {pending.email}. It expires in 10 minutes. <button type="button" onClick={async () => { try { await api.post("/registration/resend", { request_id: pending.request_id }); flash("New code sent."); } catch (error) { flash(errorMessage(error), "error"); } }}>Resend code</button></p>}
+          submitLabel="Verify & Register"
+          onClose={() => setPending(null)}
+          onSubmit={async (values) => {
+            const result = await api.post<{ id: string }>("/registration/verify", { request_id: pending.request_id, code: values.code });
+            if (pending.photo) {
+              const photo = new FormData();
+              photo.set("photo", pending.photo);
+              await api.put(`/librarians/${encodeURIComponent(result.id)}/photo`, photo).catch((error: unknown) => flash(`Account verified; photo upload failed: ${errorMessage(error)}`, "error"));
+            }
+            flash("Librarian email verified and account registered.");
+            setPending(null);
           }}
         />
       )}

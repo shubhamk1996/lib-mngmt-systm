@@ -1,7 +1,7 @@
-from fastapi import APIRouter, Cookie, Depends, Response
+from fastapi import APIRouter, Cookie, Depends, Response, UploadFile
 from sqlalchemy.orm import Session
 
-from app.api.deps import SESSION_COOKIE, get_current_user
+from app.api.deps import SESSION_COOKIE, get_current_user, require_admin
 from app.core.config import Settings, get_settings
 from app.core.database import get_db
 from app.core.exceptions import TooManyRequestsError
@@ -13,6 +13,8 @@ from app.repositories.library import LibrarianRepository
 from app.schemas.auth import CurrentUser, LoginRequest
 from app.schemas.common import Message
 from app.services.auth import AuthService
+from app.services.files import IMAGES, save_upload
+from pathlib import Path
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -64,8 +66,29 @@ def logout(
 
 @router.get("/me", response_model=CurrentUser)
 def me(user: CurrentUser = Depends(get_current_user), db: Session = Depends(get_db)):
+    if user.role is Role.ADMIN:
+        from app.core.config import get_settings
+        folder = Path(get_settings().upload_dir)
+        pointer = folder / 'admin_photo.txt'
+        if pointer.is_file():
+            name = pointer.read_text().strip()
+            if name:
+                user.photo_url = f'/api/files/{name}'
     if user.role is Role.LIBRARIAN:
         librarian = LibrarianRepository(db).get(user.id)
         if librarian and librarian.photo:
             user.photo_url = f"/api/files/{librarian.photo}"
     return user
+
+
+@router.put("/admin-photo")
+def update_admin_photo(photo: UploadFile, _: CurrentUser = Depends(require_admin),
+                       settings: Settings = Depends(get_settings)):
+    filename = save_upload(photo, IMAGES)
+    folder = Path(settings.upload_dir)
+    folder.mkdir(parents=True, exist_ok=True)
+    pointer = folder / "admin_photo.txt"
+    temporary = folder / "admin_photo.tmp"
+    temporary.write_text(filename)
+    temporary.replace(pointer)
+    return {"message": "Admin photo updated.", "photo_url": f"/api/files/{filename}"}

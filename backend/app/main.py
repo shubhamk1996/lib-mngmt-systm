@@ -23,6 +23,7 @@ from app.api.routes import (
 from app.core.exceptions import AppError
 from app.core.sessions import ensure_session_table
 from app.services.reminders import reminder_loop
+from app.services.registration import router as registration_router, ensure_registration_table
 
 logger = logging.getLogger(__name__)
 
@@ -30,6 +31,7 @@ logger = logging.getLogger(__name__)
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     ensure_session_table()
+    ensure_registration_table()
     task = asyncio.create_task(reminder_loop())
     yield
     task.cancel()
@@ -44,6 +46,7 @@ def create_app() -> FastAPI:
 
     modules = (auth, me, books, users, librarians, circulation, fines, reports)
     modules += (requests, newspapers, contests, feed)
+    app.include_router(registration_router, prefix="/api")
     for module in modules:
         app.include_router(module.router, prefix="/api")
 
