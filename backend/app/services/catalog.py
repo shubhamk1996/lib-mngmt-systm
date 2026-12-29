@@ -95,6 +95,8 @@ class UserService:
 
     def update(self, user_id: str, data: UserUpdate) -> User:
         user = self.require(user_id)
+        if (user.email or "").casefold() != str(data.email).casefold():
+            raise ConflictError("Email changes require verification. Use Verify Email.")
         self._check_email(data.email, user_id)
         for key, value in data.model_dump().items():
             setattr(user, key, value)
@@ -148,6 +150,8 @@ class LibrarianService:
 
     def update(self, librarian_id: str, data: LibrarianUpdate) -> Librarian:
         librarian = self._require(librarian_id)
+        if (librarian.email or "").casefold() != str(data.email).casefold():
+            raise ConflictError("Email changes require verification. Use Verify Email.")
         for key, value in data.model_dump().items():
             setattr(librarian, key, value)
         self.db.commit()
