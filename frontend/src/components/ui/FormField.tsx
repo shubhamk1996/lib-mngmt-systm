@@ -68,10 +68,10 @@ function PreviewFileField({ label, optional, ...props }: FieldConfig) {
 }
 
 export function FormField({ label, options, optional, preview, ...props }: FieldConfig) {
+  const id = useId();
   if (preview && props.type === "file") {
     return <PreviewFileField label={label} optional={optional} {...props} />;
   }
-  const id = useId();
   if (!options && props.type !== "textarea") {
     return <TextField label={label} required={!optional} {...props} />;
   }
