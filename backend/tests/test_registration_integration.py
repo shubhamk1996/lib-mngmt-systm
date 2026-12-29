@@ -30,12 +30,12 @@ def scenario(monkeypatch):
     sent = []
     monkeypatch.setattr(reg.time, "time", lambda: clock[0])
     monkeypatch.setattr(reg, "_send_code", lambda to, name, code, settings: sent.append((to, name, code)))
-    settings = SimpleNamespace(secret_key="integration-test-secret", smtp_host="mock", smtp_from="qa@example.test")
+    settings = SimpleNamespace(secret_key="integration-test-secret", smtp_host="mock", smtp_from="qa@example.com")
     actor = SimpleNamespace(role=Role.LIBRARIAN, id="librarian-qa")
     details = {
         "id": "STU-QA-001", "password": "SecureTest123!", "prn": "PRN-QA-001",
         "name": "QA Student", "user_type": "Student", "course": "Engineering",
-        "subcourse": "IT", "year": "FY", "contact": "", "email": "qa@example.test",
+        "subcourse": "IT", "year": "FY", "contact": "", "email": "qa@example.com",
     }
     with Session(engine) as db:
         yield SimpleNamespace(db=db, clock=clock, sent=sent, settings=settings, actor=actor, details=details)
