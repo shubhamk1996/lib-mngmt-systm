@@ -1,4 +1,4 @@
-import { type InputHTMLAttributes, useId } from "react";
+import { type ChangeEvent, type InputHTMLAttributes, useEffect, useId, useMemo, useState } from "react";
 
 export interface FieldConfig {
   name: string;
@@ -12,6 +12,7 @@ export interface FieldConfig {
   minLength?: number;
   maxLength?: number;
   accept?: string;
+  preview?: boolean;
 }
 
 type Props = InputHTMLAttributes<HTMLInputElement> & { label: string; hint?: string };
@@ -33,7 +34,43 @@ export function TextField({ label, hint, ...props }: Props) {
   );
 }
 
-export function FormField({ label, options, optional, ...props }: FieldConfig) {
+function PreviewFileField({ label, optional, ...props }: FieldConfig) {
+  const id = useId();
+  const [file, setFile] = useState<File | null>(null);
+  const url = useMemo(() => file ? URL.createObjectURL(file) : null, [file]);
+
+  useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
+
+  function change(event: ChangeEvent<HTMLInputElement>) {
+    setFile(event.currentTarget.files?.[0] ?? null);
+  }
+
+  return (
+    <div className="input-group">
+      <label htmlFor={id}>{label}</label>
+      <input id={id} type="file" name={props.name} accept={props.accept} required={!optional} onChange={change} />
+      {file && (
+        <div className="feed-file-card">
+          <div className="feed-file-toolbar">
+            <div className="feed-file-label">
+              <strong>📄 {file.name}</strong>
+              <span>{(file.size / (1024 * 1024)).toFixed(2)} MB · Selected PDF preview</span>
+            </div>
+            {url && <a href={url} target="_blank" rel="noopener noreferrer">Open PDF ↗</a>}
+          </div>
+          {file.type === "application/pdf" && url && (
+            <iframe className="feed-pdf-frame" title={`Preview of ${file.name}`} src={url} loading="lazy" />
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function FormField({ label, options, optional, preview, ...props }: FieldConfig) {
+  if (preview && props.type === "file") {
+    return <PreviewFileField label={label} optional={optional} {...props} />;
+  }
   const id = useId();
   if (!options && props.type !== "textarea") {
     return <TextField label={label} required={!optional} {...props} />;

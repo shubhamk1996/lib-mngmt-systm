@@ -68,12 +68,28 @@ export function FeedPanel({ role }: { role: "librarian" | "user" }) {
           {post.remark && (isDesk || post.mine) && (
             <p className="field-hint">Librarian remark: {post.remark}</p>
           )}
+          {post.has_file && (
+            <div className="feed-file-card">
+              <div className="feed-file-toolbar">
+                <div className="feed-file-label">
+                  <strong>📄 Attached research document</strong>
+                  <span>PDF · Preview the document without downloading</span>
+                </div>
+                <div className="feed-file-links">
+                  <a href={`/api/posts/${post.id}/preview`} target="_blank" rel="noopener noreferrer">Open ↗</a>
+                  <a href={`/api/posts/${post.id}/file`} download>Download ↓</a>
+                </div>
+              </div>
+              <iframe
+                className="feed-pdf-frame"
+                src={`/api/posts/${post.id}/preview`}
+                title={`PDF preview for ${post.title}`}
+                loading="lazy"
+              />
+              <p className="feed-preview-fallback">If your browser cannot display the PDF, use Open or Download.</p>
+            </div>
+          )}
           <div className="row-actions">
-            {post.has_file && (
-              <a href={`/api/posts/${post.id}/file`} download>
-                📄 Download PDF
-              </a>
-            )}
             {post.status === "Approved" && (
               <Button variant="edit" onClick={() => run(() => api.post(`/posts/${post.id}/like`))}>
                 {post.liked ? "♥" : "♡"} {post.likes}
@@ -131,6 +147,7 @@ export function FeedPanel({ role }: { role: "librarian" | "user" }) {
               type: "file",
               accept: "application/pdf",
               optional: true,
+              preview: true,
             },
           ]}
           submitLabel="Send for Approval"

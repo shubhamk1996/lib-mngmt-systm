@@ -352,3 +352,26 @@ body::before, body::after { position: absolute; }
     margin-bottom: 4px;
   }
 }
+
+/* OTP registration actions: visible, accessible resend control */
+.otp-help { border: 1px solid var(--card-line); background: var(--parchment); padding: 14px 16px; border-radius: 14px; margin-bottom: 16px; }
+.otp-help-heading { font-size: 14px; font-weight: 800; margin-bottom: 6px; color: var(--text); }
+.otp-help p { font-size: 13px; line-height: 1.6; margin: 0 0 7px; overflow-wrap: anywhere; }
+.otp-help-note { color: var(--text-muted); }
+.otp-resend-btn { appearance: none; margin-top: 8px; display: inline-flex; align-items: center; justify-content: center; min-height: 40px; max-width: 100%; padding: 10px 14px; border: 1.5px solid var(--gold); border-radius: 10px; background: var(--card); color: var(--text); font: 700 13px var(--font-body); cursor: pointer; transition: background .15s ease, transform .15s ease; }
+.otp-resend-btn:hover { background: var(--parchment); transform: translateY(-1px); }
+.otp-resend-btn:disabled { opacity: .55; cursor: wait; transform: none; }
+.otp-resend-btn:focus-visible { outline: 2px solid var(--gold-dark); outline-offset: 3px; }
+
+/* Responsive PDF previews for library feed and compose form */
+.feed-file-card { overflow: hidden; border: 1px solid var(--card-line); background: var(--card); border-radius: 14px; margin: 12px 0 16px; }
+.feed-file-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 13px 15px; background: var(--parchment); }
+.feed-file-label { display: flex; min-width: 0; flex-direction: column; gap: 4px; overflow-wrap: anywhere; }
+.feed-file-label strong { font-size: 13px; color: var(--text); }
+.feed-file-label span, .feed-preview-fallback { font-size: 11.5px; color: var(--text-muted); }
+.feed-file-links { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.feed-file-links a, .feed-file-toolbar > a { padding: 7px 11px; border: 1px solid var(--card-line); border-radius: 8px; background: var(--card); color: var(--text); font-size: 12px; font-weight: 700; text-decoration: none; }
+.feed-file-links a:hover, .feed-file-toolbar > a:hover { border-color: var(--gold); }
+.feed-pdf-frame { display: block; width: 100%; height: min(60vh, 510px); min-height: 260px; border: 0; background: #f6f6f6; }
+.feed-preview-fallback { margin: 0; padding: 8px 14px; }
+@media (max-width: 600px) { .feed-pdf-frame { height: 340px; min-height: 220px; } .feed-file-toolbar { align-items: flex-start; } }

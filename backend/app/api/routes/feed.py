@@ -85,6 +85,19 @@ def post_file(post_id: int, feed: FeedService = Depends(feed_service)):
     )
 
 
+@router.get("/posts/{post_id}/preview")
+def preview_post_file(post_id: int, feed: FeedService = Depends(feed_service)):
+    """Inline PDF preview with the same access checks as download."""
+    post = feed.readable(post_id)
+    return FileResponse(
+        path_of(post.file or ""),
+        media_type="application/pdf",
+        filename=f"post-{post.id}.pdf",
+        content_disposition_type="inline",
+        headers={"X-Content-Type-Options": "nosniff"},
+    )
+
+
 # Librarian photos; names are random and only images are served here.
 @router.get("/files/{name}", dependencies=[Depends(require_staff)])
 def photo(name: str):

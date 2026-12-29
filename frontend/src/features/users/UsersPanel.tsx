@@ -8,6 +8,7 @@ import { type Column, DataTable } from "@/components/ui/DataTable";
 import { useFlash } from "@/components/ui/Flash";
 import type { FieldConfig } from "@/components/ui/FormField";
 import { FormModal } from "@/components/ui/FormModal";
+import { EmailVerificationHelp } from "@/components/ui/EmailVerificationHelp";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { TableCard } from "@/components/ui/TableCard";
 import { useApi } from "@/hooks/useApi";
@@ -137,7 +138,7 @@ export function UsersPanel() {
           subtitle={pending.email}
           icon="✉️"
           fields={[{ name: "code", label: "Six-digit email verification code", minLength: 6, maxLength: 6 }]}
-          details={<p>Enter the code sent to {pending.email}. It expires in 10 minutes. <button type="button" onClick={async () => { try { await api.post("/registration/resend", { request_id: pending.request_id }); flash("New code sent."); } catch (error) { flash(errorMessage(error), "error"); } }}>Resend code</button></p>}
+          details={<EmailVerificationHelp email={pending.email} onResend={async () => { try { await api.post("/registration/resend", { request_id: pending.request_id }); flash("New code sent."); } catch (error) { flash(errorMessage(error), "error"); } }} />}
           submitLabel="Verify & Register"
           onClose={() => setPending(null)}
           onSubmit={async (values) => {
