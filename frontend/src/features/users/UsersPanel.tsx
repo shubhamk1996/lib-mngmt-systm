@@ -179,12 +179,12 @@ export function UsersPanel() {
       )}
       {pending && (
         <FormModal
-          title={pending.mode === "email" ? "Verify Updated User Email" : "Verify User Email"
+          title={pending.mode === "email" ? "Verify Updated User Email" : "Verify User Email"}
           subtitle={pending.email}
           icon="✉️"
           fields={[{ name: "code", label: "Six-digit email verification code", minLength: 6, maxLength: 6 }]}
           details={<EmailVerificationHelp email={pending.email} onResend={async () => { try { await api.post("/registration/resend", { request_id: pending.request_id }); flash("New code sent."); } catch (error) { flash(errorMessage(error), "error"); } }} />}
-          submitLabel={pending.mode === "email" ? "Verify Email" : "Verify & Register"
+          submitLabel={pending.mode === "email" ? "Verify Email" : "Verify & Register"}
           onClose={() => setPending(null)}
           onSubmit={async (values) => {
             await api.post("/registration/verify", { request_id: pending.request_id, code: values.code });
