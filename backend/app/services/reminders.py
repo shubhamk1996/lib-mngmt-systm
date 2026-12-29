@@ -1,4 +1,4 @@
-"""Warning mails on day 6 and day 7 of a loan."""
+"""Warning mails on day 5 and day 6 of a loan."""
 
 import asyncio
 import json
@@ -26,7 +26,7 @@ CHECK_EVERY_SECONDS = 3600
 
 
 def build_mail(to: str, sender: str, loan: Loan, days_left: int) -> EmailMessage:
-    when = "today" if days_left == 0 else "tomorrow"
+    when = "in two days" if days_left == 2 else "tomorrow"
     mail = EmailMessage()
     mail["To"], mail["From"] = to, sender
     mail["Subject"] = f"Library book due {when}: {loan.book_title}"
