@@ -60,7 +60,7 @@ const fields = (user?: User): FieldConfig[] => [
 ];
 
 type VerificationState = {
-  pending: { request_id: string; id: string; email: string; name: string }[];
+  pending: { request_id: string; id: string; email: string; name: string; mode: "register" | "email" }[];
   verified: Record<string, string>;
 };
 type PendingTicket = { request_id: string; email: string; mode: "register" | "email" };
@@ -152,8 +152,8 @@ export function UsersPanel() {
           <strong>Pending email verification</strong>
           {verification.pending.map((item) => (
             <div key={item.request_id} className="pending-verification-item">
-              <span>{item.name || item.id} · {item.email} <Badge tone="issued">Pending</Badge></span>
-              <Button variant="edit" onClick={() => setPending({ request_id: item.request_id, email: item.email, mode: "register" })}>
+              <span>{item.name || item.id} · {item.email} <Badge tone="issued">{item.mode === "email" ? "Email change pending" : "Registration pending"}</Badge></span>
+              <Button variant="edit" onClick={() => setPending({ request_id: item.request_id, email: item.email, mode: item.mode })}>
                 Enter verification code
               </Button>
             </div>

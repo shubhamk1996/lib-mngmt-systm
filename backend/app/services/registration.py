@@ -94,7 +94,7 @@ def registration_state(actor: CurrentUser = Depends(get_current_user),
     else:
         raise ForbiddenError("You cannot view registration state.")
     rows = db.execute(select(pending).where(
-        pending.c.actor == _actor(actor), pending.c.kind == kind,
+        pending.c.actor == _actor(actor), pending.c.kind.in_((kind, kind + "_email")),
         pending.c.expires_at > int(time.time())
     )).mappings().all()
     verified = db.execute(select(verified_emails).where(
@@ -104,7 +104,8 @@ def registration_state(actor: CurrentUser = Depends(get_current_user),
         "pending": [
             {"request_id": row["id"], "id": row["account_id"],
              "email": row["email"],
-             "name": json.loads(row["payload"]).get("name", "")}
+             "name": json.loads(row["payload"]).get("name", ""),
+             "mode": "email" if row["kind"].endswith("_email") else "register"}
             for row in rows
         ],
         "verified": {row["account_id"]: row["email"] for row in verified},
