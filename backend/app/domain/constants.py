@@ -2,8 +2,8 @@ from enum import Enum
 
 FINE_PER_DAY_INR = 5
 LOAN_PERIOD_DAYS = 7
-# Warning mails: day 5 and day 6 after issue, i.e. 2 and 1 days before the due date.
-REMINDER_DAYS_BEFORE_DUE = (2, 1)
+# Warning mails: day 6 and day 7 after issue, i.e. 1 and 0 days before the due date.
+REMINDER_DAYS_BEFORE_DUE = (1, 0)
 ANALYTICS_RANGES = {"1d": 1, "7d": 7, "1m": 30, "3m": 91, "6m": 182, "1y": 365}
 
 BRANCH_NAMES = {
