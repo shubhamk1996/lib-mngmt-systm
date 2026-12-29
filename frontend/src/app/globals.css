@@ -1063,3 +1063,13 @@ button.logout-link { width: 100%; cursor: pointer; font-family: var(--font-body)
 .feed-pdf-frame { display:block; width:100%; height:clamp(280px,60vh,640px); border:0; border-top:1px solid var(--card-line); background:#f1eee8; }
 .feed-preview-fallback { padding:10px 14px; margin:0; font-size:12px; color:var(--text-muted); line-height:1.5; }
 @media(max-width:500px) { .feed-pdf-frame { height:360px; } .feed-file-toolbar { padding:10px; } .otp-help { padding:12px; } }
+
+/* Email verification state stays visible after the OTP dialog is dismissed. */
+.verification-badges { display:flex; flex-wrap:wrap; align-items:center; gap:6px; max-width:240px; }
+.verification-badges > span:not(.badge) { overflow-wrap:anywhere; }
+.pending-verification-list { border:1px solid var(--card-line); background:var(--parchment); border-radius:12px; margin:16px 0; padding:14px; display:grid; gap:10px; }
+.pending-verification-list > strong { color:var(--text); font-size:14px; }
+.pending-verification-item { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 0; border-top:1px solid var(--card-line); font-size:13px; flex-wrap:wrap; overflow-wrap:anywhere; }
+.pending-verification-item > span { min-width:0; flex:1 1 190px; }
+.pending-verification-list .field-hint { margin:0; }
+@media(max-width:500px) { .pending-verification-item > button { width:100%; } }

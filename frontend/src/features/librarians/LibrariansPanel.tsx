@@ -43,19 +43,36 @@ const ADD_FIELDS: FieldConfig[] = [
   PHOTO_FIELD,
 ];
 
+type VerificationState = {
+  pending: { request_id: string; id: string; email: string; name: string }[];
+  verified: Record<string, string>;
+};
+type PendingTicket = { request_id: string; email: string; mode: "register" | "email"; photo?: File };
+
 type Dialog = { type: "add" } | { type: "edit" | "password" | "remove"; librarian: Librarian };
 
 const pathFor = (librarian: Librarian) => `/librarians/${encodeURIComponent(librarian.id)}`;
 
 export function LibrariansPanel() {
   const { data, error, isLoading } = useApi<Librarian[]>("/librarians");
+  const { data: verification } = useApi<VerificationState>("/registration/state");
   const { query, setQuery, filtered } = useSearch(data, [
     "id", "name", "email", "shift",
   ]);
   const [dialog, setDialog] = useState<Dialog | null>(null);
-  const [pending, setPending] = useState<{ request_id: string; email: string; photo?: File } | null>(null);
+  const [pending, setPending] = useState<PendingTicket | null>(null);
   const flash = useFlash();
   const close = () => setDialog(null);
+  const isVerified = (l: Librarian) =>
+    !!l.email && verification?.verified[l.id]?.toLowerCase() === l.email.toLowerCase();
+
+  async function startEmailVerification(librarian: Librarian, email: string) {
+    const ticket = await api.post<{ request_id: string; email: string }>("/registration/email/start", {
+      kind: "librarian", account_id: librarian.id, email,
+    });
+    setPending({ ...ticket, mode: "email" });
+    flash("Verification code sent. The existing email stays unchanged until verified.");
+  }
 
   async function savePhoto(id: string, form: FormData) {
     const photo = form.get("photo");
@@ -81,13 +98,25 @@ export function LibrariansPanel() {
     { header: "Name", cell: (l) => l.name },
     { header: "Email", cell: (l) => l.email },
     { header: "Shift", cell: (l) => l.shift },
-    { header: "Status", cell: (l) => <Badge tone="active">{l.status ?? "Active"}</Badge> },
+    { header: "Status", cell: (l) => (
+      <div className="verification-badges">
+        <Badge tone={l.status === "Active" ? "active" : "issued"}>{l.status ?? "Unknown"}</Badge>
+        <Badge tone={isVerified(l) ? "active" : "issued"}>
+          {isVerified(l) ? "Email verified" : "Email not verified"}
+        </Badge>
+      </div>
+    ) },
     {
       header: "Action",
       cell: (librarian) => (
         <div className="row-actions">
           <Button variant="remove" onClick={() => setDialog({ type: "remove", librarian })}>
             Remove
+          </Button>
+          <Button variant="edit" onClick={() => {
+            void startEmailVerification(librarian, librarian.email ?? "").catch((err: unknown) => flash(errorMessage(err), "error"));
+          }}>
+            {isVerified(librarian) ? "Reverify Email" : "Verify Email"}
           </Button>
           <Button variant="edit" onClick={() => setDialog({ type: "edit", librarian })}>
             Edit
@@ -126,6 +155,20 @@ export function LibrariansPanel() {
         error={error}
       />
 
+      {!!verification?.pending.length && (
+        <section className="pending-verification-list" aria-label="Pending librarian registrations">
+          <strong>Pending email verification</strong>
+          {verification.pending.map((item) => (
+            <div key={item.request_id} className="pending-verification-item">
+              <span>{item.name || item.id} · {item.email} <Badge tone="issued">Pending</Badge></span>
+              <Button variant="edit" onClick={() => setPending({ request_id: item.request_id, email: item.email, mode: "register" })}>
+                Enter verification code
+              </Button>
+            </div>
+          ))}
+          <p className="field-hint">Unverified registrations are not active accounts. Expired codes require registration again.</p>
+        </section>
+      )}
       {dialog?.type === "add" && (
         <FormModal
           title="Add New Librarian"
@@ -137,7 +180,7 @@ export function LibrariansPanel() {
           onSubmit={async (values, form) => {
             const ticket = await api.post<{ request_id: string; email: string }>("/registration/start", { kind: "librarian", details: values });
             const photo = form.get("photo");
-            setPending({ ...ticket, photo: photo instanceof File && photo.size ? photo : undefined });
+            setPending({ ...ticket, mode: "register", photo: photo instanceof File && photo.size ? photo : undefined });
             flash("Verification code sent to the librarian email.");
           }}
         />
@@ -145,21 +188,21 @@ export function LibrariansPanel() {
 
       {pending && (
         <FormModal
-          title="Verify Librarian Email"
+          title={pending.mode === "email" ? "Verify Updated Librarian Email" : "Verify Librarian Email"}
           subtitle={pending.email}
           icon="✉️"
           fields={[{ name: "code", label: "Six-digit email verification code", minLength: 6, maxLength: 6 }]}
           details={<EmailVerificationHelp email={pending.email} onResend={async () => { try { await api.post("/registration/resend", { request_id: pending.request_id }); flash("New code sent."); } catch (error) { flash(errorMessage(error), "error"); } }} />}
-          submitLabel="Verify & Register"
+          submitLabel={pending.mode === "email" ? "Verify Email" : "Verify & Register"}
           onClose={() => setPending(null)}
           onSubmit={async (values) => {
             const result = await api.post<{ id: string }>("/registration/verify", { request_id: pending.request_id, code: values.code });
-            if (pending.photo) {
+            if (pending.mode === "register" && pending.photo) {
               const photo = new FormData();
               photo.set("photo", pending.photo);
               await api.put(`/librarians/${encodeURIComponent(result.id)}/photo`, photo).catch((error: unknown) => flash(`Account verified; photo upload failed: ${errorMessage(error)}`, "error"));
             }
-            flash("Librarian email verified and account registered.");
+            flash(pending.mode === "email" ? "Librarian email verified and updated." : "Librarian email verified and account registered.");
             setPending(null);
           }}
         />
@@ -189,9 +232,20 @@ export function LibrariansPanel() {
           submitLabel="Save"
           onClose={close}
           onSubmit={async (values, form) => {
-            await api.put(pathFor(dialog.librarian), values);
-            await savePhoto(dialog.librarian.id, form);
-            flash("Librarian updated.");
+            const currentEmail = dialog.librarian.email ?? "";
+            if (values.email.toLowerCase() !== currentEmail.toLowerCase()) {
+              const ticket = await api.post<{ request_id: string; email: string }>("/registration/email/start", {
+                kind: "librarian", account_id: dialog.librarian.id, email: values.email,
+              });
+              await api.put(pathFor(dialog.librarian), { ...values, email: currentEmail });
+              await savePhoto(dialog.librarian.id, form);
+              setPending({ ...ticket, mode: "email" });
+              flash("Other changes saved. Verify the new email before it replaces the existing address.");
+            } else {
+              await api.put(pathFor(dialog.librarian), values);
+              await savePhoto(dialog.librarian.id, form);
+              flash("Librarian updated.");
+            }
           }}
         />
       )}
