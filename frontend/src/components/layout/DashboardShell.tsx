@@ -60,8 +60,9 @@ export function DashboardShell(props: Props) {
             <h2>{heading}</h2>
             <p>{props.description}</p>
           </div>
-          {props.role === "admin" && (
-            <label className="date-pill" style={{ cursor: "pointer" }}>
+          <div className="topbar-actions">
+            {props.role === "admin" && (
+              <label className="date-pill" style={{ cursor: "pointer" }}>
               Change admin photo
               <input type="file" accept="image/png,image/jpeg" style={{ display: "none" }} onChange={async (event) => {
                 const file = event.target.files?.[0];
@@ -86,6 +87,7 @@ export function DashboardShell(props: Props) {
               day: "numeric",
             })}
           </span>
+          </div>
         </div>
         <FlashProvider>
           {stats && props.stats && <div className="stats-grid">{props.stats(stats)}</div>}
