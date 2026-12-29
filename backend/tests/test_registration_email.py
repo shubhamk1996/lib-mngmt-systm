@@ -22,7 +22,10 @@ def test_verification_message_has_html_and_plain_text():
     plain = mail.get_body(preferencelist=("plain",)).get_content()
     html = mail.get_body(preferencelist=("html",)).get_content()
     assert "123456" in plain
-    assert "AutoStack Library" in html
+    assert "Smart Library" in html
+    assert "background:#171719" in html
+    assert "Code requested" in html
+    assert mail["Subject"] == "Your temporary Smart Library verification code"
     assert all(c in html for c in "123456")
     assert "10 minutes" in html
 
