@@ -4,6 +4,7 @@ USE smart_library_db;
 
 CREATE TABLE book (
   Book_ID VARCHAR(50) PRIMARY KEY,
+  created_at DATETIME(6) NULL DEFAULT CURRENT_TIMESTAMP(6),
   Book_Title VARCHAR(255),
   Author VARCHAR(255),
   Branch_Code VARCHAR(10),
@@ -14,6 +15,7 @@ CREATE TABLE book (
 
 CREATE TABLE student (
   Student_ID VARCHAR(50) PRIMARY KEY,
+  created_at DATETIME(6) NULL DEFAULT CURRENT_TIMESTAMP(6),
   Enrollment_PRN VARCHAR(50),
   Student_Name VARCHAR(150),
   Branch_Code VARCHAR(10),
@@ -25,6 +27,7 @@ CREATE TABLE student (
 
 CREATE TABLE librarian (
   Librarian_ID VARCHAR(50) PRIMARY KEY,
+  created_at DATETIME(6) NULL DEFAULT CURRENT_TIMESTAMP(6),
   Librarian_Name VARCHAR(150),
   Email VARCHAR(150),
   Shift VARCHAR(30),
@@ -34,6 +37,7 @@ CREATE TABLE librarian (
 
 CREATE TABLE `transaction` (
   Transaction_ID VARCHAR(50) PRIMARY KEY,
+  created_at DATETIME(6) NULL DEFAULT CURRENT_TIMESTAMP(6),
   Student_ID VARCHAR(50),
   Enrollment_PRN VARCHAR(50),
   Student_Name VARCHAR(150),

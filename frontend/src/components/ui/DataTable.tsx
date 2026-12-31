@@ -25,7 +25,15 @@ export function DataTable<T>(props: Props<T>) {
   const { columns, rows, rowKey, emptyText, isLoading, error, fit } = props;
   const status = error ?? (isLoading ? "Loading…" : rows.length === 0 ? emptyText : null);
 
-  const [page, setPage] = useState(0);
+  // Return to the first page when the newest matching row changes. An edit
+  // or background refresh with the same first row keeps the selected page.
+  const firstKey = rows.length ? rowKey(rows[0]) : null;
+  const [pagination, setPagination] = useState({ firstKey, page: 0 });
+  if (pagination.firstKey !== firstKey) {
+    setPagination({ firstKey, page: 0 });
+  }
+  const page = pagination.firstKey === firstKey ? pagination.page : 0;
+  const setPage = (page: number) => setPagination({ firstKey, page });
   const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
   const current = Math.min(page, pages - 1);
   const visible = rows.slice(current * PAGE_SIZE, (current + 1) * PAGE_SIZE);

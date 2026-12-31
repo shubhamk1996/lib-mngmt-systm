@@ -7,7 +7,7 @@ import { useFlash } from "@/components/ui/Flash";
 import { TableCard } from "@/components/ui/TableCard";
 import { useApi } from "@/hooks/useApi";
 import { api } from "@/lib/api";
-import { errorMessage, rupees } from "@/lib/format";
+import { dateOnly, errorMessage, rupees } from "@/lib/format";
 import type { Loan, Message, Payment } from "@/types/library";
 
 const TONES = { Submitted: "issued", Verified: "returned", Rejected: "overdue" } as const;
@@ -38,7 +38,7 @@ export function PaymentsPanel() {
           isLoading={payments.isLoading}
           error={payments.error}
           columns={[
-            { header: "Date", cell: (p) => p.created_at.slice(0, 10) },
+            { header: "Date", cell: (p) => dateOnly(p.created_at) },
             { header: "User ID", cell: (p) => p.user_id, className: "mono" },
             { header: "Name", cell: (p) => p.user_name },
             { header: "Amount", cell: (p) => rupees(p.amount) },
@@ -79,7 +79,7 @@ export function PaymentsPanel() {
             { header: "User ID", cell: (l) => l.user_id, className: "mono" },
             { header: "Name", cell: (l) => l.user_name },
             { header: "Book", cell: (l) => l.book_title },
-            { header: "Returned", cell: (l) => l.return_date },
+            { header: "Returned", cell: (l) => dateOnly(l.return_date) },
             { header: "Fine", cell: (l) => rupees(l.fine_amount) },
             {
               header: "Action",

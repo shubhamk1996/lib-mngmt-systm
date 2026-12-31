@@ -6,7 +6,7 @@ import { type ReactNode, useEffect, useState } from "react";
 import { FlashProvider } from "@/components/ui/Flash";
 import { useApi } from "@/hooks/useApi";
 import { api } from "@/lib/api";
-import { errorMessage } from "@/lib/format";
+import { dateInputValue, dateOnly, errorMessage } from "@/lib/format";
 import type { CurrentUser, Role, Stats } from "@/types/library";
 
 import { type NavItem, Sidebar } from "./Sidebar";
@@ -80,12 +80,7 @@ export function DashboardShell(props: Props) {
           )}
           {photoError && <span role="alert" style={{ color: "#b91c1c" }}>{photoError}</span>}
           <span className="date-pill">
-            {new Date().toLocaleDateString("en-IN", {
-              weekday: "short",
-              year: "numeric",
-              month: "short",
-              day: "numeric",
-            })}
+            {new Date().toLocaleDateString("en-IN", { weekday: "short" })}, {dateOnly(dateInputValue())}
           </span>
           </div>
         </div>

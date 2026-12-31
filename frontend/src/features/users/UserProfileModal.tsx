@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { DataTable } from "@/components/ui/DataTable";
 import { Modal } from "@/components/ui/Modal";
 import { useApi } from "@/hooks/useApi";
-import { orDash, rupees } from "@/lib/format";
+import { dateOnly, orDash, rupees } from "@/lib/format";
 import type { UserProfile } from "@/types/library";
 
 interface Props {
@@ -71,9 +71,9 @@ export function UserProfileModal({ userId, onClose }: Props) {
           columns={[
             { header: "User ID", cell: (loan) => loan.user_id, className: "mono" },
             { header: "Book", cell: (loan) => loan.book_title },
-            { header: "Issued", cell: (loan) => orDash(loan.issue_date) },
-            { header: "Due", cell: (loan) => orDash(loan.due_date) },
-            { header: "Returned", cell: (loan) => orDash(loan.return_date) },
+            { header: "Issued", cell: (loan) => dateOnly(loan.issue_date) },
+            { header: "Due", cell: (loan) => dateOnly(loan.due_date) },
+            { header: "Returned", cell: (loan) => dateOnly(loan.return_date) },
             { header: "Status", cell: (loan) => <LoanStatusBadge status={loan.status} /> },
             { header: "Fine", cell: (loan) => rupees(loan.fine_amount) },
           ]}

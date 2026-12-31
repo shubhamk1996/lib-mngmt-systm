@@ -15,6 +15,7 @@ from app.core.config import Settings, get_settings
 from app.core.database import SessionLocal
 from app.domain import rules
 from app.domain.constants import FINE_PER_DAY_INR
+from app.domain.display import display_date
 from app.models.entities import Loan
 from app.models.features import ReminderLog
 from app.repositories.library import LoanRepository, UserRepository
@@ -32,11 +33,11 @@ def build_mail(to: str, sender: str, loan: Loan, days_left: int) -> EmailMessage
     mail["Subject"] = f"Library book due {when}: {loan.book_title}"
     mail.set_content(
         f"Hello {loan.user_name},\n\n"
-        f"'{loan.book_title}' is due {when} ({loan.due_date}).\n"
+        f"'{loan.book_title}' is due {when} ({display_date(loan.due_date)}).\n"
         f"If it is not submitted by the due date, a charge of Rs. {FINE_PER_DAY_INR} per day "
         "applies until you return it.\n\nAutoStack Library"
     )
-    mail.add_alternative(reminder_html(loan.user_name or 'Member', loan.book_title or 'Library book', str(loan.due_date), when, FINE_PER_DAY_INR), subtype="html")
+    mail.add_alternative(reminder_html(loan.user_name or 'Member', loan.book_title or 'Library book', display_date(loan.due_date), when, FINE_PER_DAY_INR), subtype="html")
     return mail
 
 

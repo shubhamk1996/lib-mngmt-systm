@@ -11,6 +11,7 @@ from app.core.exceptions import ConflictError, NotFoundError
 from app.domain.constants import LoanStatus, PaymentStatus
 from app.models.entities import Loan
 from app.models.features import FinePayment
+from app.repositories.library import newest_first
 from app.services.upi import upi_link
 
 
@@ -25,8 +26,12 @@ class FineService:
         return [p for p in self.list() if p.user_id == user_id]
 
     def unpaid(self) -> list[Loan]:
-        query = select(Loan).where(
-            Loan.status == LoanStatus.RETURNED, Loan.fine_amount > 0, Loan.fine_paid.is_(False)
+        query = (
+            select(Loan)
+            .where(
+                Loan.status == LoanStatus.RETURNED, Loan.fine_amount > 0, Loan.fine_paid.is_(False)
+            )
+            .order_by(*newest_first(Loan))
         )
         return list(self.db.scalars(query))
 

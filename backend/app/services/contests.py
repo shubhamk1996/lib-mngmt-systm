@@ -25,7 +25,7 @@ class ContestService:
 
     def list(self, user_id: str | None) -> list[dict]:
         now = datetime.now()
-        query = select(Contest).order_by(Contest.starts_at.desc())
+        query = select(Contest).order_by(Contest.id.desc())
         result = []
         for contest in self.db.scalars(query):
             entry = self.db.get(ContestEntry, (contest.id, user_id)) if user_id else None

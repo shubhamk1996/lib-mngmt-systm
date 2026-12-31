@@ -31,7 +31,9 @@ class FeedService:
         likes = list(self.db.scalars(select(PostLike).where(PostLike.post_id.in_(ids))))
         comments = list(
             self.db.scalars(
-                select(PostComment).where(PostComment.post_id.in_(ids)).order_by(PostComment.id)
+                select(PostComment)
+                .where(PostComment.post_id.in_(ids))
+                .order_by(PostComment.id.desc())
             )
         )
         me = author_key(self.user)

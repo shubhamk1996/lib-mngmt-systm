@@ -7,12 +7,25 @@ from app.models.entities import Book, Librarian, Loan, LoginLog, User
 from app.repositories.base import Repository
 
 
+def newest_first(model):
+    # MySQL and SQLite put NULL last in descending order. Legacy records have
+    # no known creation timestamp; use a stable fallback, not invented dates.
+    if model is Loan:
+        return (model.created_at.desc(), model.issue_date.desc(), model.id.desc())
+    return (model.created_at.desc(), model.id.desc())
+
+
 class BookRepository(Repository[Book]):
     model = Book
 
+    def list(self) -> Sequence[Book]:
+        return self.db.scalars(select(Book).order_by(*newest_first(Book))).all()
+
     def search(self, term: str, limit: int = 30) -> Sequence[Book]:
         # Books on the shelf come first.
-        query = select(Book).order_by((Book.available_copies <= 0), Book.title).limit(limit)
+        query = (
+            select(Book).order_by((Book.available_copies <= 0), *newest_first(Book)).limit(limit)
+        )
         if term:
             query = query.where(
                 or_(
@@ -26,6 +39,9 @@ class BookRepository(Repository[Book]):
 class UserRepository(Repository[User]):
     model = User
 
+    def list(self) -> Sequence[User]:
+        return self.db.scalars(select(User).order_by(*newest_first(User))).all()
+
     def find_by_login(self, username: str) -> User | None:
         query = select(User).where(
             or_(User.id == username, func.lower(User.email) == username.lower())
@@ -33,7 +49,7 @@ class UserRepository(Repository[User]):
         return self.db.scalars(query).first()
 
     def search(self, term: str, limit: int = 20) -> Sequence[User]:
-        query = select(User).order_by(User.name).limit(limit)
+        query = select(User).order_by(*newest_first(User)).limit(limit)
         if term:
             query = query.where(
                 or_(
@@ -48,6 +64,9 @@ class UserRepository(Repository[User]):
 class LibrarianRepository(Repository[Librarian]):
     model = Librarian
 
+    def list(self) -> Sequence[Librarian]:
+        return self.db.scalars(select(Librarian).order_by(*newest_first(Librarian))).all()
+
     def find_by_login(self, username: str) -> Librarian | None:
         query = select(Librarian).where(
             or_(Librarian.id == username, func.lower(Librarian.email) == username.lower())
@@ -58,11 +77,14 @@ class LibrarianRepository(Repository[Librarian]):
 class LoanRepository(Repository[Loan]):
     model = Loan
 
+    def list(self) -> Sequence[Loan]:
+        return self.list_recent()
+
     def list_recent(self) -> Sequence[Loan]:
-        return self.db.scalars(select(Loan).order_by(Loan.id.desc())).all()
+        return self.db.scalars(select(Loan).order_by(*newest_first(Loan))).all()
 
     def for_user(self, user_id: str) -> Sequence[Loan]:
-        query = select(Loan).where(Loan.user_id == user_id).order_by(Loan.issue_date.desc())
+        query = select(Loan).where(Loan.user_id == user_id).order_by(*newest_first(Loan))
         return self.db.scalars(query).all()
 
     def search(self, term: str) -> Sequence[Loan]:
@@ -70,12 +92,13 @@ class LoanRepository(Repository[Loan]):
         query = (
             select(Loan)
             .where(or_(*(column.contains(term, autoescape=True) for column in columns)))
-            .order_by(Loan.issue_date.desc())
+            .order_by(*newest_first(Loan))
         )
         return self.db.scalars(query).all()
 
     def active(self) -> Sequence[Loan]:
-        return self.db.scalars(select(Loan).where(Loan.status == LoanStatus.ISSUED)).all()
+        query = select(Loan).where(Loan.status == LoanStatus.ISSUED).order_by(*newest_first(Loan))
+        return self.db.scalars(query).all()
 
     def active_for_user(self, user_id: str) -> Loan | None:
         query = select(Loan).where(Loan.user_id == user_id, Loan.status == LoanStatus.ISSUED)

@@ -11,7 +11,7 @@ import { FormModal } from "@/components/ui/FormModal";
 import { TableCard } from "@/components/ui/TableCard";
 import { useApi } from "@/hooks/useApi";
 import { api } from "@/lib/api";
-import { orDash } from "@/lib/format";
+import { dateOnly, orDash } from "@/lib/format";
 import { BRANCH_OPTIONS } from "@/lib/options";
 import type { BookRequest, Message } from "@/types/library";
 
@@ -62,7 +62,7 @@ export function RequestsPanel({ role }: { role: "admin" | "librarian" }) {
   const isAdmin = role === "admin";
 
   const columns: Column<BookRequest>[] = [
-    { header: "Date", cell: (r) => r.created_at.slice(0, 10) },
+    { header: "Date", cell: (r) => dateOnly(r.created_at) },
     { header: "Book", cell: (r) => `${r.title}${r.author ? ` — ${r.author}` : ""}` },
     { header: "Branch", cell: (r) => r.branch_code },
     { header: "Copies", cell: (r) => r.copies },
