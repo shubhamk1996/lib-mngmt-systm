@@ -22,7 +22,7 @@ def _get(db: Session, paper_id: int) -> Newspaper:
 
 @router.get("", response_model=list[NewspaperOut], dependencies=[Depends(require_member)])
 def list_newspapers(db: Session = Depends(get_db)):
-    query = select(Newspaper).order_by(Newspaper.published_on.desc(), Newspaper.name)
+    query = select(Newspaper).order_by(Newspaper.id.desc())
     return db.scalars(query).all()
 
 

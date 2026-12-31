@@ -69,6 +69,18 @@ Open http://localhost:3000. If the API is elsewhere, set `API_URL` in `frontend/
 
 Back up `backend/uploads/` (librarian photos and PDFs) together with the database.
 
+## Newest-first ordering upgrade (existing installations)
+Before deploying the newest-first backend, select the existing database and run
+`backend/sql/upgrade_record_created_at.sql` once. On a new installation,
+`schema.sql` already includes these columns; do not run this upgrade there.
+The script adds immutable creation timestamps for books, members, librarians
+and loans. Existing records keep NULL because their real creation time is unknown.
+They appear after timestamped records, with a deterministic ID fallback (loans
+also use their old issue date). Updates do not reset creation time. Other
+chronological lists use their auto-increment IDs. Contest scores and analytics
+rankings keep their original ranking rules. Dates in the UI and reminder
+messages use DD/MM/YYYY; database and API date values stay ISO-compatible.
+
 ## Behaviour
 - Login is limited to 5 attempts a minute for each account (counted per server process).
 - Loans last 7 days. Warning mails go out 1 day before and on the due date, then ₹5 per day applies.

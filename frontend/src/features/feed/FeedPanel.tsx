@@ -9,7 +9,7 @@ import { FormModal } from "@/components/ui/FormModal";
 import { TableCard } from "@/components/ui/TableCard";
 import { useApi } from "@/hooks/useApi";
 import { api } from "@/lib/api";
-import { errorMessage } from "@/lib/format";
+import { dateOnly, errorMessage } from "@/lib/format";
 import type { Message, Post } from "@/types/library";
 
 const TONES = { Pending: "issued", Approved: "active", Rejected: "overdue" } as const;
@@ -60,7 +60,7 @@ export function FeedPanel({ role }: { role: "librarian" | "user" }) {
           <header>
             <h4>{post.title}</h4>
             <span>
-              {post.author_name} · {post.kind} · {post.created_at.slice(0, 10)}
+              {post.author_name} · {post.kind} · {dateOnly(post.created_at)}
             </span>
             {post.status !== "Approved" && <Badge tone={TONES[post.status]}>{post.status}</Badge>}
           </header>

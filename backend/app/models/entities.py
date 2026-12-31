@@ -2,14 +2,25 @@
 
 from datetime import date, datetime
 
-from sqlalchemy import DateTime, Numeric, String
+from sqlalchemy import DateTime, Numeric, String, func
+from sqlalchemy.dialects.mysql import DATETIME
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
 from app.models.types import FlexibleDate
 
 
-class Book(Base):
+class CreatedRecord:
+    """Immutable database-generated creation time; NULL means pre-migration history."""
+
+    created_at: Mapped[datetime | None] = mapped_column(
+        DateTime().with_variant(DATETIME(fsp=6), "mysql"),
+        nullable=True,
+        server_default=func.current_timestamp(),
+    )
+
+
+class Book(CreatedRecord, Base):
     __tablename__ = "book"
 
     id: Mapped[str] = mapped_column("Book_ID", String(50), primary_key=True)
@@ -21,7 +32,7 @@ class Book(Base):
     total_copies: Mapped[int] = mapped_column("Total_Copies", default=0)
 
 
-class User(Base):
+class User(CreatedRecord, Base):
     """Students and staff. The table keeps its old name so existing data is untouched."""
 
     __tablename__ = "student"
@@ -39,7 +50,7 @@ class User(Base):
     password: Mapped[str | None] = mapped_column("Password", String(255))
 
 
-class Librarian(Base):
+class Librarian(CreatedRecord, Base):
     __tablename__ = "librarian"
 
     id: Mapped[str] = mapped_column("Librarian_ID", String(50), primary_key=True)
@@ -51,7 +62,7 @@ class Librarian(Base):
     photo: Mapped[str | None] = mapped_column("Photo", String(100))
 
 
-class Loan(Base):
+class Loan(CreatedRecord, Base):
     __tablename__ = "transaction"
 
     id: Mapped[str] = mapped_column("Transaction_ID", String(50), primary_key=True)

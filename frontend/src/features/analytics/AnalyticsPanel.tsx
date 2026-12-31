@@ -17,6 +17,7 @@ import { Bar, Doughnut, Line } from "react-chartjs-2";
 
 import { DataTable } from "@/components/ui/DataTable";
 import { useApi } from "@/hooks/useApi";
+import { dateBucket } from "@/lib/format";
 import type { Analytics } from "@/types/library";
 
 ChartJS.register(
@@ -94,7 +95,7 @@ export function AnalyticsPanel() {
           <Line
             options={NO_LEGEND}
             data={{
-              labels: trend.labels,
+              labels: trend.labels.map(dateBucket),
               datasets: [
                 {
                   label: "Books Issued",
@@ -109,7 +110,7 @@ export function AnalyticsPanel() {
           />
         </ChartCard>
         <ChartCard title="₹ Fines Collected">
-          <Bar options={NO_LEGEND} data={bar("Fines (₹)", fines.labels, fines.values, COLORS.ember)} />
+          <Bar options={NO_LEGEND} data={bar("Fines (₹)", fines.labels.map(dateBucket), fines.values, COLORS.ember)} />
         </ChartCard>
       </div>
       <div className="content-grid split-even">

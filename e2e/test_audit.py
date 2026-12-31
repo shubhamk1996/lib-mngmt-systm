@@ -211,7 +211,7 @@ def test_reject_request_with_remark(open_as, query):
 
 def test_pagination_search_and_scroll(open_as, query):
     for number in range(25):
-        query("INSERT INTO book VALUES (:i, :t, 'A', 'CO', 'Computer Engineering', 1, 1)",
+        query("INSERT INTO book (Book_ID, Book_Title, Author, Branch_Code, Branch_Name, Available_Copies, Total_Copies) VALUES (:i, :t, 'A', 'CO', 'Computer Engineering', 1, 1)",
               i=f"PG-{number:02d}", t=f"Paged {number:02d}")
     page = desk(open_as)
     go(page, "/librarian/books")

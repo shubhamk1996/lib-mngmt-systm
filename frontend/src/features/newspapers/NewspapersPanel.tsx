@@ -13,7 +13,7 @@ import { TableCard } from "@/components/ui/TableCard";
 import { useApi } from "@/hooks/useApi";
 import { useSearch } from "@/hooks/useSearch";
 import { api } from "@/lib/api";
-import { orDash } from "@/lib/format";
+import { dateInputValue, dateOnly, orDash } from "@/lib/format";
 import type { Message, Newspaper } from "@/types/library";
 
 const fields = (paper?: Newspaper | null): FieldConfig[] => [
@@ -23,7 +23,7 @@ const fields = (paper?: Newspaper | null): FieldConfig[] => [
     name: "published_on",
     label: "Date",
     type: "date",
-    defaultValue: paper?.published_on ?? new Date().toLocaleDateString("en-CA"),
+    defaultValue: paper?.published_on ?? dateInputValue(),
   },
   {
     name: "headline",
@@ -43,14 +43,14 @@ const fields = (paper?: Newspaper | null): FieldConfig[] => [
 
 export function NewspapersPanel({ canEdit = false }: { canEdit?: boolean }) {
   const { data, error, isLoading } = useApi<Newspaper[]>("/newspapers");
-  const { query, setQuery, filtered } = useSearch(data, ["name", "language", "published_on"]);
+  const { query, setQuery, filtered } = useSearch(data, ["name", "language", "published_on", (p) => dateOnly(p.published_on)]);
   // undefined: closed, null: adding
   const [editing, setEditing] = useState<Newspaper | null | undefined>(undefined);
   const [removing, setRemoving] = useState<Newspaper | null>(null);
   const flash = useFlash();
 
   const columns: Column<Newspaper>[] = [
-    { header: "Date", cell: (p) => p.published_on },
+    { header: "Date", cell: (p) => dateOnly(p.published_on) },
     { header: "Newspaper", cell: (p) => p.name },
     { header: "Language", cell: (p) => p.language },
     { header: "Headlines", cell: (p) => orDash(p.headline) },
@@ -123,7 +123,7 @@ export function NewspapersPanel({ canEdit = false }: { canEdit?: boolean }) {
       {removing && (
         <ConfirmModal
           title="Remove Newspaper"
-          message={`Remove ${removing.name} (${removing.published_on})?`}
+          message={`Remove ${removing.name} (${dateOnly(removing.published_on)})?`}
           icon="📰"
           onClose={() => setRemoving(null)}
           onConfirm={async () => {

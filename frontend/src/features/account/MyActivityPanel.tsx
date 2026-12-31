@@ -11,7 +11,7 @@ import { StatCard } from "@/components/ui/StatCard";
 import { TableCard } from "@/components/ui/TableCard";
 import { useApi } from "@/hooks/useApi";
 import { api } from "@/lib/api";
-import { orDash, rupees } from "@/lib/format";
+import { dateOnly, rupees } from "@/lib/format";
 import type { Dashboard, Loan, Message } from "@/types/library";
 
 import { PayFineModal } from "./PayFineModal";
@@ -52,9 +52,9 @@ export function MyActivityPanel() {
           error={error}
           columns={[
             { header: "Book", cell: (l) => l.book_title },
-            { header: "Issued", cell: (l) => orDash(l.issue_date) },
-            { header: "Due", cell: (l) => orDash(l.due_date) },
-            { header: "Returned", cell: (l) => orDash(l.return_date) },
+            { header: "Issued", cell: (l) => dateOnly(l.issue_date) },
+            { header: "Due", cell: (l) => dateOnly(l.due_date) },
+            { header: "Returned", cell: (l) => dateOnly(l.return_date) },
             {
               header: "Status",
               cell: (l) => (
